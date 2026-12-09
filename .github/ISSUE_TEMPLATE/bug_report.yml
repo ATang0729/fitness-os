@@ -1,0 +1,58 @@
+name: Bug 报告
+description: 出图不对、命令报错、数据没写进去
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提之前先跑一下 `node bin/fit.js doctor`，结果下面会用到。
+        如果是出图问题，把 `out/` 下对应的 `.svg` 贴上来——它是纯文本，比 PNG 好定位。
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 实际看到的结果
+    validations:
+      required: true
+
+  - type: textarea
+    id: expect
+    attributes:
+      label: 你期望什么
+      description: 觉得应该是什么样
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. node bin/fit.js log --exercise "高位下拉 35kg×10×3"
+        2. node bin/fit.js review --last
+        3. 图上左前臂没有标红
+    validations:
+      required: true
+
+  - type: textarea
+    id: env
+    attributes:
+      label: 环境
+      placeholder: |
+        node bin/fit.js doctor 的输出
+        node --version
+        uname -a
+    validations:
+      required: true
+
+  - type: dropdown
+    id: via
+    attributes:
+      label: 通过什么方式使用
+      options:
+        - CLI
+        - MCP
+        - Skill
+        - 直接调用 lib
+    validations:
+      required: true

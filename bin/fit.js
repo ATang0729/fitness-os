@@ -153,6 +153,58 @@ function imagePath(kind, date, custom) {
 
 const commands = {
 
+  // 开箱即用：用内置示例数据出两张图，完全不碰你的 data/
+  demo() {
+    const auto = require('../lib/auto');
+    const { exportPng } = require('../lib/render');
+    const outDir = path.join(__dirname, '..', 'out');
+    fs.mkdirSync(outDir, { recursive: true });
+
+    const sessions = [{
+      id: 'demo-pull', date: '2026-12-08', type: 'pull', note: '划船时左前臂刺痛',
+      exercises: [
+        { name: '高位下拉', dose: '35kg×10×3', sets: 3 },
+        { name: '坐姿划船', dose: '20kg×12×3', sets: 3 },
+        { name: '直臂下压', dose: '10kg×12×2', sets: 2 },
+        { name: '面拉', dose: '12.5kg×12×3', sets: 3 }
+      ]
+    }];
+
+    const manual = {
+      'forearm-left': { state: 'injured', note: '坐姿划船刺痛', since: '2026-12-08' },
+      'forearm-flexors-left': { state: 'injured', note: '坐姿划船刺痛', since: '2026-12-08' },
+      'forearm-extensors-left': { state: 'injured', note: '坐姿划船刺痛', since: '2026-12-08' },
+      'knee-left': { state: 'mild', note: '下楼轻微酸', since: '2026-12-08' }
+    };
+
+    const planEx = sessions[0].exercises;
+    const stPlan = auto.compute('2026-12-10', { sessions, manual });
+    const stRev = auto.compute('2026-12-08', { sessions, manual });
+    const warn = auto.warnExercises(planEx, stPlan);
+
+    const p1 = exportPng({
+      mode: 'plan', date: '2026-12-10',
+      title: '背日训练计划',
+      subtitle: '背阔肌 · 斜方肌 · 三角肌后束 | 11 组',
+      exercises: planEx, statuses: stPlan, warnExercises: warn,
+      advice: '先做前臂负荷测试，痛感超 3 分立即停，面拉放最后'
+    }, path.join(outDir, 'demo-plan.png'));
+
+    const p2 = exportPng({
+      mode: 'review', date: '2026-12-08',
+      title: '背训练复盘',
+      subtitle: '4 个动作 · 11 组 | 1 处受伤',
+      statuses: stRev,
+      advice: '拉类全停，先做 15kg 下拉负荷阈值测试，痛感超 3 分立即停'
+    }, path.join(outDir, 'demo-review.png'));
+
+    console.log('✓ 演示图已生成（内置示例数据，没有碰你的 data/）');
+    console.log('  ' + p1.path + '  ' + (p1.bytes / 1048576).toFixed(1) + 'MB');
+    console.log('  ' + p2.path + '  ' + (p2.bytes / 1048576).toFixed(1) + 'MB');
+    console.log('');
+    console.log('  想用自己的数据：fit init 然后 fit log --exercise "..."');
+  },
+
   init() {
     ensureInit();
     const p = store.getProfile();

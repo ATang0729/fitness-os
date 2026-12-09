@@ -18,7 +18,6 @@
     "@resvg/resvg-js": "^2.6.2"
   },
   "license": "MIT",
-  "private": true,
   "keywords": [
     "fitness",
     "workout",
@@ -37,5 +36,14 @@
     "AGENTS.md",
     "README.md",
     "LICENSE"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ATang0729/fitness-os.git"
+  },
+  "homepage": "https://github.com/ATang0729/fitness-os#readme",
+  "bugs": {
+    "url": "https://github.com/ATang0729/fitness-os/issues"
+  },
+  "author": "Hanxiao Xiang"
 }

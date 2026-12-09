@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用问题
+    url: https://github.com
+    about: 先看 README 和 AGENTS.md，多数问题那里有答案

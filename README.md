@@ -42,21 +42,42 @@ fitness-os 把「伤」做成一等公民：
 
 ![训练复盘](docs/review.png)
 
-## 快速开始
+## 三十秒看到结果
+
+不用先录数据，不用注册，不用配置。内置一套示例训练，跑完直接出两张图：
 
 ```bash
-git clone https://github.com/<your-org>/fitness-os.git
+git clone https://github.com/ATang0729/fitness-os.git
 cd fitness-os
-npm install          # 只有一个依赖：@resvg/resvg-js
-node bin/fit.js doctor   # 自检：字体、渲染引擎、数据目录
-node bin/fit.js init
+npm install
+node bin/fit.js demo
 ```
 
-第一次跑之前，确认系统里有中文字体（Noto Sans CJK）。Debian/Ubuntu：
+输出：
+
+```
+✓ 演示图已生成（内置示例数据，没有碰你的 data/）
+  out/demo-plan.png    1.5MB
+  out/demo-review.png  1.4MB
+```
+
+上面那两张图就是它生成的。看完觉得有用，再往下走。
+
+> 第一次跑之前确认系统里有中文字体（Noto Sans CJK），没有的话图上会是方块。
+> Debian/Ubuntu：`apt-get install fonts-noto-cjk`
+> 不确定就先跑 `node bin/fit.js doctor`，它会告诉你缺什么。
+
+## 开始用你自己的数据
 
 ```bash
-apt-get install fonts-noto-cjk
+node bin/fit.js init                      # 建 data/ 目录
+node bin/fit.js log --exercise "高位下拉 35kg×10×3" --exercise "坐姿划船 20kg×12×3" --type pull
+node bin/fit.js state set 左前臂 injured --note "划船刺痛"
+node bin/fit.js plan                      # 出下次的计划图
+node bin/fit.js review --last             # 出刚才那次的复盘图
 ```
+
+四步之后，`out/` 里就是属于你的图。之后每次训练只需要一条 `log`，每次练完一条 `review`。
 
 ## 四条命令覆盖日常
 
@@ -210,6 +231,20 @@ out/
 - 肌群数据基于 `@emmorts/body-muscles` 的 89 个解剖区域，粒度到不了肌束
 - 状态推算只看训练日期和主/辅肌群，不看 RPE、组间休息、睡眠
 - 中文界面，没做 i18n
+- 动作库只有 35 个，肯定不够你用——补它，或者提 issue 告诉我
+
+## 反馈
+
+这个项目是从一个具体问题长出来的：**所有健身 App 的数据模型里都没有「伤」这个字段**。它们算容量、算 1RM、算恢复，但不会在你左前臂还在疼的时候拦一下高位下拉。
+
+所以我更想知道的是：这套逻辑在你身上成不成立。
+
+- 用了一周觉得哪里别扭 → [提 issue](https://github.com/ATang0729/fitness-os/issues)
+- 你练的动作不在库里 → 同样提 issue，我加
+- 你的伤情场景（腰突、肩袖、半月板）现在的规则覆盖不到 → 说清楚，比提方案有用
+- 想改代码 → 看 [CONTRIBUTING.md](CONTRIBUTING.md)
+
+提 issue 前搜一下有没有重复的。图不对的话把 `out/` 下的 `.svg` 一起贴上，那是纯文本，比 PNG 好定位。
 
 ## 依赖与致谢
 
