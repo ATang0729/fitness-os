@@ -1,0 +1,41 @@
+{
+  "name": "fitness-os",
+  "version": "1.0.0",
+  "description": "本地优先的健身训练管理系统，为 AI agent 设计：命令行接入，训练计划与复盘自动出图",
+  "bin": {
+    "fit": "./bin/fit.js"
+  },
+  "main": "lib/render.js",
+  "scripts": {
+    "doctor": "node bin/fit.js doctor",
+    "mcp": "node mcp/server.js",
+    "demo": "node bin/fit.js demo"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "license": "MIT",
+  "private": true,
+  "keywords": [
+    "fitness",
+    "workout",
+    "cli",
+    "mcp",
+    "ai-agent",
+    "svg",
+    "training-log"
+  ],
+  "files": [
+    "bin",
+    "lib",
+    "mcp",
+    "muscles.json",
+    "SKILL.md",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE"
+  ]
+}

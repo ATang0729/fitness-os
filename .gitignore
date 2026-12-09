@@ -1,0 +1,13 @@
+# 依赖
+node_modules
+
+# 用户数据：训练记录、伤情、状态快照
+data/*.json
+
+# 出图产物
+out/
+
+# 杂项
+*.log
+.DS_Store
+.env
