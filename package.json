@@ -1,7 +1,7 @@
 {
   "name": "fitness-os",
   "version": "1.0.0",
-  "description": "本地优先的健身训练管理系统，为 AI agent 设计：命令行接入，训练计划与复盘自动出图",
+  "description": "Local-first fitness tracking for AI agents. CLI + MCP, injury-aware plans, auto-generated review images.",
   "bin": {
     "fit": "./bin/fit.js"
   },
