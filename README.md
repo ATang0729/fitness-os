@@ -162,6 +162,11 @@ The `warn` field in `create_plan`'s response lists exercises that collide with a
 
 [SKILL.md](SKILL.md) at the repo root is a standard skill descriptor: trigger conditions, command usage, delivery conventions. Point your skill loader at the directory.
 
+The skill package ships with two helpers:
+
+- [scripts/fit.sh](scripts/fit.sh) — a thin wrapper that resolves the repo root itself, so the skill can call `fit` without hardcoding paths. `FIT_ROOT` overrides it.
+- [assets/icon.png](assets/icon.png) — skill icon.
+
 ## Command reference
 
 ```

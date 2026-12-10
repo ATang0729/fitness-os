@@ -162,6 +162,11 @@ $ fit plan --date 2026-12-10 --exercise "高位下拉 35kg×10×3" --json
 
 仓库根的 [SKILL.md](SKILL.md) 是标准 skill 描述文件，写了触发条件、命令用法和交付约定。把整个目录挂到 skill 加载路径下即可。
 
+skill 包附带两个辅助文件：
+
+- [scripts/fit.sh](scripts/fit.sh) —— 一层薄包装，自己定位仓库根目录，skill 调 `fit` 时不必硬编码路径；`FIT_ROOT` 可覆盖。
+- [assets/icon.png](assets/icon.png) —— skill 图标。
+
 ## 命令参考
 
 ```
