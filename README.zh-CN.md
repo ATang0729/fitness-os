@@ -42,7 +42,7 @@ fitness-os 把「伤」做成一等公民：
     <td width="50%"><img src="docs/review.png" alt="训练复盘"></td>
   </tr>
   <tr>
-    <td align="center" valign="top"><b>训练计划</b><br>青色是主目标，蓝色是辅助，红色是伤区。撞伤的动作整行泛红并带警告。</td>
+    <td align="center" valign="top"><b>训练计划</b><br>青色是主目标，蓝色是辅助，红色是伤区，黄色是观察区。撞伤的动作整行泛红并带警告。</td>
     <td align="center" valign="top"><b>训练复盘</b><br>人体按状态着色，环形图看比例，进度条看组数，FOCUS 列表按严重度排。</td>
   </tr>
 </table>

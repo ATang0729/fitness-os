@@ -42,7 +42,7 @@ fitness-os makes injury a first-class citizen:
     <td width="50%"><img src="docs/review.png" alt="Training review"></td>
   </tr>
   <tr>
-    <td align="center" valign="top"><b>Training plan</b><br>Cyan = primary target, blue = secondary, red = injury zone. Exercises that touch an injured area get a red row and a warning line.</td>
+    <td align="center" valign="top"><b>Training plan</b><br>Cyan = primary target, blue = secondary, red = injury zone, yellow = watch zone. Exercises that touch an injured area get a red row and a warning line.</td>
     <td align="center" valign="top"><b>Training review</b><br>Each muscle colored by state. Donut for proportions, bars for set counts, FOCUS list sorted by severity.</td>
   </tr>
 </table>
