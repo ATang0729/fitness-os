@@ -507,6 +507,7 @@ const commands = {
         ? flag('subtitle')
         : exs.length + ' 个动作 · ' + exs.reduce((a, e) => a + (e.sets || 0), 0) + ' 组  |  ' + inj + ' 处受伤',
       statuses: muscles,
+      exercises: exs,
       advice
     };
 
