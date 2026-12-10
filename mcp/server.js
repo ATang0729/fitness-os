@@ -161,6 +161,45 @@ const TOOLS = [
       }
     }
   }
+,
+  {
+    name: 'get_memory',
+    description: '读本地记忆：facts（伤情/身体条件/健身房设施）、rules（重量锁/动作禁忌/器械偏好）、prefs（训练偏好）、notes（训练观察）。排计划前必须先读。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', description: '只读某一层：facts / rules / prefs / notes，省略读全部' }
+      }
+    }
+  },
+  {
+    name: 'add_memory',
+    description: '往本地记忆写一条。用户报新伤、新限制、新偏好，或一次训练有可复用结论时调用。不要用它记原始训练数据，那用 log_workout。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['facts', 'rules', 'notes'], description: 'facts=事实，rules=规则，notes=观察' },
+        text: { type: 'string', description: '内容。facts 里写部位或条件名' },
+        reason: { type: 'string', description: 'rules 专用：为什么有这条规则' },
+        state: { type: 'string', description: 'facts 专用：injured / mild / chronic / watch / available' },
+        note: { type: 'string', description: 'facts 专用：补充说明' },
+        since: { type: 'string', description: '起始日期 YYYY-MM-DD' }
+      },
+      required: ['type', 'text']
+    }
+  },
+  {
+    name: 'set_preference',
+    description: '读写一条偏好。用户说「以后都…」「下次别…」「我更喜欢…」时调用。只传 key 不传 value 是读取。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        key: { type: 'string', description: '偏好名，如 legday_equipment' },
+        value: { type: 'string', description: '偏好值，省略则读取当前值' }
+      },
+      required: ['key']
+    }
+  }
 ];
 
 // ---------- 工具执行 ----------
@@ -242,6 +281,38 @@ function callTool(name, args) {
       );
     }
 
+
+    case 'get_memory': {
+      const a = ['mem'];
+      if (args.type) a.push('--type', args.type);
+      const r = run(a);
+      if (args.type) {
+        const d = r.data;
+        const n = Array.isArray(d) ? d.length : Object.keys(d || {}).length;
+        return text(args.type + '：' + n + ' 条', r);
+      }
+      const m = r.memory || {};
+      const c = t => (Array.isArray(m[t]) ? m[t].length : Object.keys(m[t] || {}).length);
+      return text('事实 ' + c('facts') + ' 条 · 规则 ' + c('rules') + ' 条 · 偏好 ' + c('prefs') + ' 项 · 观察 ' + c('notes') + ' 条', r);
+    }
+
+    case 'add_memory': {
+      const a = ['mem', 'add', '--type', args.type, '--text', args.text];
+      if (args.reason) a.push('--reason', args.reason);
+      if (args.state) a.push('--state', args.state);
+      if (args.note) a.push('--note', args.note);
+      if (args.since) a.push('--since', args.since);
+      const r = run(a);
+      return text('已记入 ' + args.type + '：' + r.record.id + '  ' + args.text, r);
+    }
+
+    case 'set_preference': {
+      const a = ['mem', 'pref', args.key];
+      if (args.value !== undefined) a.push(String(args.value));
+      const r = run(a);
+      return text(r.value == null ? args.key + '：未设置' : args.key + ' = ' + r.value, r);
+    }
+
     case 'query_history': {
       const a = ['history'];
       if (args.weeks) a.push('--weeks', String(args.weeks));
@@ -315,7 +386,7 @@ function handle(msg) {
       return reply(id, {
         protocolVersion: PROTOCOL,
         capabilities: { tools: {} },
-        serverInfo: { name: 'fitness-os', version: '1.0.0' }
+        serverInfo: { name: 'fitness-os', version: '1.1.0' }
       });
 
     case 'ping':

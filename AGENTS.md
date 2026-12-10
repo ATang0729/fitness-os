@@ -8,11 +8,12 @@ fitness-os 是一个本地健身管理系统。你通过它记录训练、标记
 
 ```
 数据在 data/*.json（纯文本，你可以直接读）
+记忆在 data/memory.json（伤情、器械、重量锁、偏好、观察）
 入口是 bin/fit.js（CLI，全部支持 --json）
 产物是 out/*.png（1920×1080@2x，服务端渲染，无需浏览器）
 ```
 
-如果你只有一个选择：用 MCP（`node mcp/server.js`，8 个工具）。如果你在只有 bash 的环境里：用 CLI。
+如果你只有一个选择：用 MCP（`node mcp/server.js`，11 个工具）。如果你在只有 bash 的环境里：用 CLI。
 
 ---
 
@@ -24,6 +25,9 @@ fitness-os 是一个本地健身管理系统。你通过它记录训练、标记
 | 「练完了」「今天做了…」（报了动作和重量） | 先记录，再出复盘 | `log_workout` → `create_review` |
 | 「左前臂疼」「膝盖有点酸」 | 先标记，再视情况出图 | `set_muscle_state` |
 | 「上次练了什么」「这个动作最好多少」 | 查询 | `query_history` / `query_pr` |
+| 「你还记得我膝盖不好吗」「我健身房有什么器械」 | 先读记忆再答，别凭印象 | `get_memory` |
+| 用户报新疼痛 / 新伤病 | 标记 + 写进事实层 | `set_muscle_state` → `add_memory`(facts) |
+| 「以后都别排硬拉」「我更喜欢史密斯机」 | 写成规则或偏好 | `add_memory`(rules) / `set_preference` |
 | 「这周练了多少」 | 查容量 | `query_volume` |
 | 「我这个动作标准吗」「怎么增肌」 | **不要调用任何工具** | — |
 
@@ -32,6 +36,12 @@ fitness-os 是一个本地健身管理系统。你通过它记录训练、标记
 ---
 
 ## 三条硬性规则
+
+**规则零：先读记忆，再排计划。**
+
+`get_memory` 返回的 `rules` 是硬约束，不是建议。`宽距深蹲锁20kg` 意味着你不能排 25kg；`腿日只用史密斯机+提踵` 意味着你不能排腿举；`facts` 里 `左前臂 [injured]` 意味着所有握拉动作要避开。
+
+跳过这一步，你会排出一份用户做不了、或者会加重伤情的计划。
 
 **规则一：先标记，后出图。**
 
@@ -178,6 +188,54 @@ node bin/fit.js <command> [flags] --json
 返回含 `image`、`date`、`counts`（四档状态的数量）、`advice`。
 
 副作用：写入 `out/review_YYYYMMDD.png`。
+
+### `get_memory`
+
+读本地记忆。**排计划前必须先调**。
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `type` | string | 可选。`facts` / `rules` / `prefs` / `notes`，省略读全部 |
+
+返回四层：
+
+```json
+{
+  "facts": [{ "id": "f4", "what": "左前臂", "state": "injured", "note": "坐姿划船刺痛", "since": "2026-12-08" }],
+  "rules": [{ "id": "r3", "text": "宽距深蹲锁20kg", "reason": "超过就是股四头接管", "since": "2026-11-26" }],
+  "prefs": { "legday_equipment": "史密斯机优先" },
+  "notes": [{ "id": "n1", "date": "2026-12-08", "text": "下拉35kg偏轻，找到背阔感", "tag": ["下拉"] }]
+}
+```
+
+### `add_memory`
+
+写一条。**不要用它记原始训练数据**——那是 `log_workout` 的活。
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `type` | string | 必填。`facts` / `rules` / `notes` |
+| `text` | string | 必填。内容；`facts` 里写部位或条件名 |
+| `reason` | string | `rules` 专用：为什么有这条规则 |
+| `state` | string | `facts` 专用：`injured` / `mild` / `chronic` / `watch` / `available` |
+| `note` | string | `facts` 专用：补充说明 |
+| `since` | string | 起始日期 |
+
+什么时候写：
+
+- 用户报新疼痛 → `facts`（state=injured）+ 一条 `rules`（避开什么动作）
+- 用户说「以后都…」「下次别…」→ `rules`
+- 一次训练有可复用结论 → `notes`
+- **你猜的不要写。** 写进去的东西会变成下次的约束
+
+### `set_preference`
+
+读写偏好。只传 `key` 是读，带 `value` 是写。
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `key` | string | 必填。如 `legday_equipment` |
+| `value` | string | 可选。省略则读取 |
 
 ### `query_history` / `query_pr` / `query_volume`
 

@@ -8,7 +8,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D16-brightgreen.svg)](package.json)
-[![MCP](https://img.shields.io/badge/MCP-8%20tools-8a2be2.svg)](mcp/server.js)
+[![MCP](https://img.shields.io/badge/MCP-11%20tools-8a2be2.svg)](mcp/server.js)
 
 [English](README.md) · **简体中文**
 
@@ -152,6 +152,9 @@ $ fit plan --date 2026-12-10 --exercise "高位下拉 35kg×10×3" --json
 | `query_history` | 动作明细 | `weeks`、`muscle` |
 | `query_pr` | 个人最佳 + 估算 1RM | `exercise` |
 | `query_volume` | 按肌群统计容量 | `muscle`、`weeks` |
+| `get_memory` | 读记忆：事实 / 规则 / 偏好 / 观察 | `type` |
+| `add_memory` | 写一条事实、规则或观察 | `type`、`text`、`reason`、`state`、`note`、`since` |
+| `set_preference` | 读写偏好 | `key`、`value` |
 
 `create_plan` 的返回里 `warn` 字段是撞上伤区的动作，agent 必须转述给用户——这是整个系统存在的理由。
 
@@ -175,7 +178,8 @@ fit state clear [--muscle X]            清除人工标记
 fit plan --date --exercise ...          生成计划图
 fit review [--last|--session|--date]    生成复盘图
 fit muscles [关键词]                    查询肌群（89 个解剖区域）
-fit exercises                           查看内置动作库（35 个）
+fit exercises                           查看内置动作库（37 个）
+fit mem [--type facts|rules|prefs|notes]  读本地记忆
 ```
 
 剂量写法很宽松，下面几种都认：
@@ -196,6 +200,30 @@ fit exercises                           查看内置动作库（35 个）
 | `recovered` | 恢复中 | 4–7 天前练过 |
 
 超过 7 天不标记，回到自然状态。
+
+## 记忆
+
+`sessions.json` 存你做了什么，`memory.json` 存你从里面学到了什么。真正改变下一份计划的是后者。
+
+四层，按过期速度分：
+
+| 层 | 存什么 | 什么时候变 |
+| --- | --- | --- |
+| `facts` | 伤情、身体条件、健身房设施 | 状态变化时 |
+| `rules` | 重量上限、禁用动作、器械约束 | 几乎不变 |
+| `prefs` | 训练习惯、时间、记录格式 | 随时 |
+| `notes` | 哪个动作有效、什么疼、RPE 怎么变 | 持续累积 |
+
+```bash
+fit mem                                                    # 读全部
+fit mem add --type rules --text "宽距深蹲锁20kg" --reason "超过就是股四头接管"
+fit mem add --type facts --text "左前臂" --state injured --note "坐姿划船刺痛"
+fit mem pref legday_equipment "史密斯机优先"
+```
+
+为什么分四层而不是一坨：伤会好，所以 `facts` 必须能改。但「膝不好的时候深蹲降 5kg」这条在伤好之后依然成立——它是 `rule`，跟着事实一起删掉就把教训弄丢了。
+
+这套东西的价值不是记得更多，而是没有这些约束排出来的计划，你做不了。
 
 ## 数据
 

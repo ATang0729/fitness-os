@@ -10,6 +10,7 @@ const auto = require('../lib/auto');
 const renderer = require('../lib/render');
 const muscle = require('../lib/muscle');
 const exlib = require('../lib/exercise');
+const memory = require('../lib/memory');
 
 const C = renderer.C;
 const argv = process.argv.slice(2);
@@ -352,6 +353,68 @@ const commands = {
     die('未知子命令：' + sub + '（可用 list / set / clear）');
   },
 
+  mem() {
+    ensureInit();
+    const sub = args._[0] || 'list';
+
+    if (sub === 'list' || sub === 'show') {
+      const m = memory.get();
+      const type = flag('type');
+      if (isJson()) {
+        if (type) return out({ ok: true, type, data: m[type] }, '');
+        return out({ ok: true, memory: m }, '');
+      }
+      console.log('本地记忆\n');
+      console.log(memory.lines(m).map(l => '  ' + l).join('\n'));
+      return;
+    }
+
+    if (sub === 'add') {
+      const type = flag('type');
+      if (!type) die('用法：fit mem add --type facts|rules|notes --text "..."');
+      if (['facts', 'rules', 'notes'].indexOf(type) < 0) die('type 只能是 facts / rules / notes');
+      const text = flag('text') || flag('what');
+      if (!text) die('缺少 --text');
+
+      let item;
+      if (type === 'facts') {
+        item = { what: text, state: flag('state') || '', note: flag('note') || '' };
+      } else if (type === 'rules') {
+        item = { text: text, reason: flag('reason') || '' };
+      } else {
+        item = { text: text, date: flag('date') || store.today(), tag: list('tag') };
+      }
+      if (flag('since')) item.since = flag('since');
+
+      const rec = memory.add(type, item);
+      return out({ ok: true, record: rec },
+        '✓ 已记入' + memory.LABEL[type] + '  ' + rec.id + '  ' + text);
+    }
+
+    if (sub === 'pref') {
+      const k = args._[1];
+      if (!k) die('用法：fit mem pref <key> [value]');
+      const v = args._[2];
+      if (v === undefined) {
+        const cur = memory.get().prefs[k];
+        return out({ ok: true, key: k, value: cur == null ? null : cur },
+          cur == null ? '（未设置）' : k + ' = ' + cur);
+      }
+      memory.setPref(k, v);
+      return out({ ok: true, key: k, value: v }, '✓ ' + k + ' = ' + v);
+    }
+
+    if (sub === 'rm') {
+      const type = flag('type');
+      const id = args._[1] || flag('id');
+      if (!type || !id) die('用法：fit mem rm <id> --type facts|rules|notes');
+      if (!memory.remove(type, id)) die('没找到：' + id);
+      return out({ ok: true, removed: id }, '✓ 已删除 ' + id);
+    }
+
+    die('未知子命令：' + sub + '（可用 list / add / pref / rm）');
+  },
+
   plan() {
     ensureInit();
     const exs = exercisesFromFlags();
@@ -560,6 +623,9 @@ const commands = {
     checks.push(['渲染引擎', resvgOk, 'resvg-js']);
     checks.push(['训练记录', true, store.getSessions().length + ' 条']);
     checks.push(['人工标记', true, Object.keys(store.getManual()).length + ' 处']);
+    const mm = memory.get();
+    const mc = mm.facts.length + mm.rules.length + mm.notes.length + Object.keys(mm.prefs).length;
+    checks.push(['本地记忆', true, mc + ' 条（事实' + mm.facts.length + ' 规则' + mm.rules.length + ' 偏好' + Object.keys(mm.prefs).length + ' 观察' + mm.notes.length + '）']);
 
     const ok = checks.every(c => c[1]);
     if (isJson()) return out({ ok, checks: checks.map(c => ({ name: c[0], pass: c[1], detail: c[2] })) }, '');
@@ -585,6 +651,14 @@ const commands = {
       '出图',
       '  fit plan --exercise "..." [--advice "..."] [--date ...] [--out x.png]',
       '  fit review [--session id | --last] [--advice "..."] [--out x.png]',
+      '',
+      '记忆',
+      '  fit mem                         查看本地记忆（事实/规则/偏好/观察）',
+      '  fit mem add --type rules --text "..." [--reason "..."]',
+      '  fit mem add --type facts --text "..." [--state injured] [--note "..."]',
+      '  fit mem add --type notes --text "..." [--date 2026-12-10]',
+      '  fit mem pref <key> [value]      读/写偏好',
+      '  fit mem rm <id> --type rules    删除一条',
       '',
       '查询',
       '  fit history [--weeks 8] [--muscle 背阔肌]',

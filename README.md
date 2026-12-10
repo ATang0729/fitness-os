@@ -8,7 +8,7 @@ JSON on disk · CLI as the interface · two images you can actually send
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D16-brightgreen.svg)](package.json)
-[![MCP](https://img.shields.io/badge/MCP-8%20tools-8a2be2.svg)](mcp/server.js)
+[![MCP](https://img.shields.io/badge/MCP-11%20tools-8a2be2.svg)](mcp/server.js)
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -152,6 +152,9 @@ $ fit plan --date 2026-12-10 --exercise "高位下拉 35kg×10×3" --json
 | `query_history` | Exercise detail | `weeks`, `muscle` |
 | `query_pr` | Personal best + estimated 1RM | `exercise` |
 | `query_volume` | Volume by muscle | `muscle`, `weeks` |
+| `get_memory` | Read memory: facts / rules / prefs / notes | `type` |
+| `add_memory` | Write a fact, rule, or observation | `type`, `text`, `reason`, `state`, `note`, `since` |
+| `set_preference` | Read or write a preference | `key`, `value` |
 
 The `warn` field in `create_plan`'s response lists exercises that collide with an injury zone. **An agent must relay it to the user** — that's the reason this system exists.
 
@@ -175,7 +178,8 @@ fit state clear [--muscle X]            clear manual marks
 fit plan --date --exercise ...          generate plan image
 fit review [--last|--session|--date]    generate review image
 fit muscles [keyword]                   query muscles (89 anatomical regions)
-fit exercises                           list built-in exercises (35)
+fit exercises                           list built-in exercises (37)
+fit mem [--type facts|rules|prefs|notes]  read local memory
 ```
 
 Dose notation is forgiving — all of these parse:
@@ -196,6 +200,30 @@ Four levels, decreasing severity:
 | `recovered` | recovering | trained 4–7 days ago |
 
 Past 7 days nothing is marked — back to neutral.
+
+## Memory
+
+`sessions.json` stores what you did. `memory.json` stores what you learned from it — and that's the file that actually changes the next plan.
+
+Four layers, split by how fast they expire:
+
+| Layer | Holds | Changes when |
+| --- | --- | --- |
+| `facts` | injuries, body conditions, gym equipment | state changes |
+| `rules` | weight caps, banned movements, equipment constraints | almost never |
+| `prefs` | training habits, scheduling, format | anytime |
+| `notes` | what worked, what hurt, RPE shifts | accumulates |
+
+```bash
+fit mem                                                    # read everything
+fit mem add --type rules --text "宽距深蹲锁20kg" --reason "超过就是股四头接管"
+fit mem add --type facts --text "左前臂" --state injured --note "坐姿划船刺痛"
+fit mem pref legday_equipment "史密斯机优先"
+```
+
+Why four layers instead of one blob: injuries heal, so `facts` has to be editable. But "when the knee acts up, drop squats 5kg" stays true after it heals — that's a `rule`, and deleting it along with the fact would lose the lesson.
+
+The point isn't remembering more. It's that a plan built without these constraints is a plan you can't execute.
 
 ## Data
 
