@@ -205,17 +205,22 @@ Past 7 days nothing is marked — back to neutral.
 
 `sessions.json` stores what you did. `memory.json` stores what you learned from it — and that's the file that actually changes the next plan.
 
-Four layers, split by how fast they expire:
+Four layers, bottom up:
 
 | Layer | Holds | Changes when |
 | --- | --- | --- |
+| `raw` | every session, verbatim (`sessions.json`) | never — append only |
 | `facts` | injuries, body conditions, gym equipment | state changes |
-| `rules` | weight caps, banned movements, equipment constraints | almost never |
-| `prefs` | training habits, scheduling, format | anytime |
+| `rules` | weight caps, banned movements | almost never |
 | `notes` | what worked, what hurt, RPE shifts | accumulates |
+
+Preferences sit under `facts` — your preferences are facts about you, they just change more often.
+
+Every `rules` / `notes` entry can carry a `source` pointing at the session it came from. That's the difference between "the system says so" and "here's the workout where we learned it".
 
 ```bash
 fit mem                                                    # read everything
+fit mem --layer raw                                        # raw sessions only
 fit mem add --type rules --text "宽距深蹲锁20kg" --reason "超过就是股四头接管"
 fit mem add --type facts --text "左前臂" --state injured --note "坐姿划船刺痛"
 fit mem pref legday_equipment "史密斯机优先"

@@ -197,10 +197,11 @@ node bin/fit.js <command> [flags] --json
 | --- | --- | --- |
 | `type` | string | 可选。`facts` / `rules` / `prefs` / `notes`，省略读全部 |
 
-返回四层：
+返回四层 + 偏好：
 
 ```json
 {
+  "raw": { "sessions": 5, "exercises": 21, "sets": 52, "first": "2026-11-26", "last": "2026-12-08", "recent": [] },
   "facts": [{ "id": "f4", "what": "左前臂", "state": "injured", "note": "坐姿划船刺痛", "since": "2026-12-08" }],
   "rules": [{ "id": "r3", "text": "宽距深蹲锁20kg", "reason": "超过就是股四头接管", "since": "2026-11-26" }],
   "prefs": { "legday_equipment": "史密斯机优先" },
@@ -220,6 +221,7 @@ node bin/fit.js <command> [flags] --json
 | `state` | string | `facts` 专用：`injured` / `mild` / `chronic` / `watch` / `available` |
 | `note` | string | `facts` 专用：补充说明 |
 | `since` | string | 起始日期 |
+| `source` | string | 溯源：这条结论来自哪次训练，如 `2026-11-26-legs` |
 
 什么时候写：
 

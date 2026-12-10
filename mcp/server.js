@@ -164,7 +164,7 @@ const TOOLS = [
 ,
   {
     name: 'get_memory',
-    description: '读本地记忆：facts（伤情/身体条件/健身房设施）、rules（重量锁/动作禁忌/器械偏好）、prefs（训练偏好）、notes（训练观察）。排计划前必须先读。',
+    description: '读本地记忆，四层：raw（原始训练记录）、facts（伤情/身体条件/器械）、rules（重量锁/动作禁忌）、notes（训练观察），外加 prefs（偏好）。排计划前必须先读。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -292,8 +292,10 @@ function callTool(name, args) {
         return text(args.type + '：' + n + ' 条', r);
       }
       const m = r.memory || {};
+      const rw = r.raw || {};
       const c = t => (Array.isArray(m[t]) ? m[t].length : Object.keys(m[t] || {}).length);
-      return text('事实 ' + c('facts') + ' 条 · 规则 ' + c('rules') + ' 条 · 偏好 ' + c('prefs') + ' 项 · 观察 ' + c('notes') + ' 条', r);
+      return text('原始层 ' + (rw.sessions || 0) + ' 次训练 · 事实 ' + c('facts') + ' 条 · 规则 ' + c('rules') +
+        ' 条 · 偏好 ' + c('prefs') + ' 项 · 观察 ' + c('notes') + ' 条', r);
     }
 
     case 'add_memory': {

@@ -360,12 +360,26 @@ const commands = {
     if (sub === 'list' || sub === 'show') {
       const m = memory.get();
       const type = flag('type');
+      const layer = flag('layer');
+
+      if (layer === 'raw' || type === 'raw') {
+        const r = memory.raw(20);
+        if (isJson()) return out({ ok: true, layer: 'raw', data: r }, '');
+        console.log('原始层\n');
+        console.log('  ' + r.sessions + ' 次训练 · ' + r.exercises + ' 条动作 · ' + r.sets + ' 组  ' +
+          (r.first || '') + ' → ' + (r.last || ''));
+        console.log('');
+        r.recent.forEach(s => console.log('  ' + s.date + '  ' + (s.type || '—') + '  ' +
+          s.exercises + ' 动作 / ' + s.sets + ' 组' + (s.note ? '  「' + s.note + '」' : '')));
+        return;
+      }
+
       if (isJson()) {
         if (type) return out({ ok: true, type, data: m[type] }, '');
-        return out({ ok: true, memory: m }, '');
+        return out({ ok: true, raw: memory.raw(5), memory: m }, '');
       }
       console.log('本地记忆\n');
-      console.log(memory.lines(m).map(l => '  ' + l).join('\n'));
+      console.log(memory.lines(m).map(l => l ? '  ' + l : '').join('\n'));
       return;
     }
 
@@ -385,6 +399,7 @@ const commands = {
         item = { text: text, date: flag('date') || store.today(), tag: list('tag') };
       }
       if (flag('since')) item.since = flag('since');
+      if (flag('source')) item.source = flag('source');
 
       const rec = memory.add(type, item);
       return out({ ok: true, record: rec },

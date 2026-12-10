@@ -205,17 +205,22 @@ fit mem [--type facts|rules|prefs|notes]  读本地记忆
 
 `sessions.json` 存你做了什么，`memory.json` 存你从里面学到了什么。真正改变下一份计划的是后者。
 
-四层，按过期速度分：
+四层，从下往上：
 
 | 层 | 存什么 | 什么时候变 |
 | --- | --- | --- |
+| `raw` | 每次训练的原始记录（`sessions.json`） | 只增不改 |
 | `facts` | 伤情、身体条件、健身房设施 | 状态变化时 |
-| `rules` | 重量上限、禁用动作、器械约束 | 几乎不变 |
-| `prefs` | 训练习惯、时间、记录格式 | 随时 |
+| `rules` | 重量上限、禁用动作 | 几乎不变 |
 | `notes` | 哪个动作有效、什么疼、RPE 怎么变 | 持续累积 |
+
+偏好挂在事实层下——你的偏好就是关于你的事实，只是改得更频繁。
+
+每条规则和观察都可以带 `source`，指向它来自哪次训练。这决定了它是"系统说的"还是"我们某次练出来的"。
 
 ```bash
 fit mem                                                    # 读全部
+fit mem --layer raw                                        # 只看原始记录
 fit mem add --type rules --text "宽距深蹲锁20kg" --reason "超过就是股四头接管"
 fit mem add --type facts --text "左前臂" --state injured --note "坐姿划船刺痛"
 fit mem pref legday_equipment "史密斯机优先"
