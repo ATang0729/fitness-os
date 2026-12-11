@@ -453,7 +453,7 @@ const commands = {
       mode: 'plan', date, title,
       subtitle: flag('subtitle') && flag('subtitle') !== true
         ? flag('subtitle')
-        : cover.slice(0, 4).join(' · ') + '  |  ' + totalSets + ' 组',
+        : exs.length + ' 个动作 · ' + cover.slice(0, 4).join(' · ') + '  |  ' + totalSets + ' 组',
       exercises: exs,
       statuses: muscles,
       warnExercises: warn,
